@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/auththumb.tsx","./src/components/hlsplayer.tsx","./src/pages/homepage.tsx","./src/pages/loginpage.tsx","./src/pages/watchpage.tsx"],"version":"5.9.3"}
