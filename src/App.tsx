@@ -19,7 +19,7 @@ export function App() {
         if (active) setUser(null);
       })
       .finally(() => {
-        if (active) setChecking(false);
+        if (active ) setChecking(false);
       });
 
     return () => {
