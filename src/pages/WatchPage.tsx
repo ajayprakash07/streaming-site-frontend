@@ -116,21 +116,15 @@ export function WatchPage({ user, onLogout }: WatchPageProps) {
   }
 
   return (
-    <main className="page">
+    <main className="page watch-page">
       <header className="topbar">
-        <div className="topbar-meta">
-          <Link to="/" className="btn">
-            all videos
-          </Link>
-          <span className="mono muted">id {videoId}</span>
-        </div>
+        <Link to="/" className="brand"><b className="brand-mark">S</b><span>screenroom</span></Link>
 
         <div className="topbar-meta">
-          <span className="mono muted">
-            user {user.userId} · {user.username.toLowerCase()}
-          </span>
+          <Link to="/" className="watch-back">← <span>All videos</span></Link>
+          <span className="user-chip"><b className="user-avatar">{user.username.slice(0,1).toUpperCase()}</b>{user.username}</span>
           <button type="button" className="btn" onClick={onLogout}>
-            log out
+            Sign out
           </button>
         </div>
       </header>
@@ -147,7 +141,7 @@ export function WatchPage({ user, onLogout }: WatchPageProps) {
             <HlsPlayer srcPath={video.url} availableResolutions={video.resolution} />
           ) : (
             <div className="state-line">
-              status: {video.status.toLowerCase()}
+              {video.status === "PROCESSING" ? "Your video is being prepared…" : "This video is unavailable."}
             </div>
           )}
 
@@ -172,7 +166,7 @@ export function WatchPage({ user, onLogout }: WatchPageProps) {
                 disabled={busyReaction}
                 onClick={handleLike}
               >
-                {video.likedByMe ? "liked" : "like"} ({video.likesCount})
+                {video.likedByMe ? "♥ Liked" : "♡ Like"} · {video.likesCount}
               </button>
               <button
                 type="button"
@@ -180,7 +174,7 @@ export function WatchPage({ user, onLogout }: WatchPageProps) {
                 disabled={busyReaction}
                 onClick={handleDislike}
               >
-                dislike
+                {disliked ? "Disliked" : "Dislike"}
               </button>
             </div>
           </div>
@@ -189,8 +183,8 @@ export function WatchPage({ user, onLogout }: WatchPageProps) {
             <div className="watch-desc">{video.description}</div>
           )}
 
-          <div className="watch-future mono muted">
-            comments and followers — later
+          <div className="watch-future">
+            A video shared in your screenroom.
           </div>
         </>
       )}

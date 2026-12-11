@@ -66,21 +66,24 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
   }
 
   return (
-    <main className="page">
-      <div className="topbar">
-        <div>
-          <h1>
-            sign <em>in.</em>
-          </h1>
+    <main className="auth-page">
+      <section className="auth-art">
+        <div className="brand"><b className="brand-mark">S</b><span>screenroom</span></div>
+        <div className="auth-quote">
+          <div className="eyebrow">A place for good stories</div>
+          <h1>Watch what<br />moves you.</h1>
+          <p>Your own little corner for the films, moments, and stories worth keeping.</p>
         </div>
-        <span className="mono muted">5 user slots</span>
-      </div>
-
-      {error && <div className="error-row">{error}</div>}
-
-      <form onSubmit={handleSubmit}>
+        <div className="auth-bottom">A SMALL SCREENING ROOM, OPEN TO YOU</div>
+      </section>
+      <section className="auth-form-side">
+        <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="eyebrow">Welcome back</div>
+        <h2>Sign in</h2>
+        <p>Choose your profile and enter your PIN to continue.</p>
+        {error && <div className="error-row">{error}</div>}
         <div className="field">
-          <label htmlFor="user-id">user id</label>
+          <label htmlFor="user-id">Your profile</label>
           {loadingUsers ? (
             <div className="mono muted">loading</div>
           ) : users.length > 0 ? (
@@ -92,7 +95,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
             >
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
-                  {u.id} — {u.username.toLowerCase()}
+                  {u.username}
                 </option>
               ))}
             </select>
@@ -110,31 +113,32 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
         </div>
 
         <div className="field">
-          <label htmlFor="pin">pin</label>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", maxWidth: "420px" }}>
+          <label htmlFor="pin">PIN</label>
+          <div className="pin-wrap">
             <input
               id="pin"
               type={showPin ? "text" : "password"}
               className="input input-mono"
               value={pin}
               onChange={(e) => setPin(e.target.value)}
-              placeholder="enter pin"
+              placeholder="Enter your PIN"
               autoComplete="current-password"
             />
             <button
               type="button"
-              className="btn"
+              className="text-button"
               onClick={() => setShowPin((prev) => !prev)}
             >
-              {showPin ? "hide" : "show"}
+              {showPin ? "Hide" : "Show"}
             </button>
           </div>
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? "signing in" : "log in"}
+          {submitting ? "Signing in…" : "Continue"}
         </button>
-      </form>
+        </form>
+      </section>
     </main>
   );
 }

@@ -134,16 +134,10 @@ export function HomePage({ user, onLogout }: HomePageProps) {
   return (
     <main className="page">
       <header className="topbar">
-        <div>
-          <h1>
-            video <em>log.</em>
-          </h1>
-        </div>
+        <Link to="/" className="brand"><b className="brand-mark">S</b><span>screenroom</span></Link>
 
         <div className="topbar-meta">
-          <span className="mono muted">
-            user {user.userId} · {user.username.toLowerCase()}
-          </span>
+          <span className="user-chip"><b className="user-avatar">{user.username.slice(0,1).toUpperCase()}</b>{user.username}</span>
           <button
             type="button"
             className="btn btn-primary"
@@ -152,23 +146,21 @@ export function HomePage({ user, onLogout }: HomePageProps) {
               setShowUpload((prev) => !prev);
             }}
           >
-            {showUpload ? "close" : "upload"}
+            {showUpload ? "Close" : "+ Upload video"}
           </button>
           <button type="button" className="btn" onClick={onLogout}>
-            log out
+            Sign out
           </button>
         </div>
       </header>
 
       {showUpload && (
-        <section className="section">
-          <h2 className="serif" style={{ fontSize: "1.4rem", marginBottom: "14px" }}>
-            upload video
-          </h2>
+        <section className="upload-panel">
+          <h2>Share a video</h2>
 
           {userHasVideo && (
             <div className="error-row">
-              user {user.userId} already has 1 video uploaded (limit: 1 video per user)
+              Your profile has reached its one video upload limit.
             </div>
           )}
 
@@ -176,33 +168,33 @@ export function HomePage({ user, onLogout }: HomePageProps) {
 
           <form onSubmit={handleUpload}>
             <div className="field">
-              <label htmlFor="upload-title">title</label>
+              <label htmlFor="upload-title">Video title</label>
               <input
                 id="upload-title"
                 type="text"
                 className="input"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="video title"
+                placeholder="Give your video a title"
                 disabled={uploading || userHasVideo}
               />
             </div>
 
             <div className="field">
-              <label htmlFor="upload-desc">description (optional)</label>
+              <label htmlFor="upload-desc">Description <span className="muted">(optional)</span></label>
               <input
                 id="upload-desc"
                 type="text"
                 className="input"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="short note"
+                placeholder="What should people know?"
                 disabled={uploading || userHasVideo}
               />
             </div>
 
             <div className="field">
-              <label htmlFor="upload-file">video file (.mp4 / .mkv / .webm, max 100 mb)</label>
+              <label htmlFor="upload-file">Choose a video · MP4, MKV or WebM · up to 100 MB</label>
               <input
                 id="upload-file"
                 type="file"
@@ -218,7 +210,7 @@ export function HomePage({ user, onLogout }: HomePageProps) {
               className="btn btn-primary"
               disabled={uploading || userHasVideo}
             >
-              {uploading ? `uploading ${progress}%` : "upload"}
+              {uploading ? `Uploading ${progress}%` : "Publish video"}
             </button>
 
             {uploading && (
@@ -232,12 +224,23 @@ export function HomePage({ user, onLogout }: HomePageProps) {
 
       {error && <div className="error-row">{error}</div>}
 
+      <div className="page-heading">
+        <div><div className="eyebrow">Your personal collection</div><h1>Stories worth watching.</h1><p>A home for videos shared by your community.</p></div>
+        {!loading && <span className="count-label">{videos.length} {videos.length === 1 ? "video" : "videos"}</span>}
+      </div>
+
       {loading ? (
-        <div className="state-line">loading</div>
+        <div className="state-line">Finding your videos…</div>
       ) : videos.length === 0 ? (
-        <div className="state-line">no videos yet</div>
+        <div className="empty-state"><h2>Your screenroom is ready.</h2><p>Be the first to share something worth watching.</p><button className="btn btn-primary" onClick={() => setShowUpload(true)}>Upload your first video</button></div>
       ) : (
-        <ul className="video-list">
+        <>
+          {videos[0].status === "READY" && <section className="featured">
+            <Link to={`/watch/${videos[0].id}`} className="feature-image" aria-label={`Watch ${videos[0].title}`}><AuthThumb thumbnailUrl={videos[0].thumbnailUrl} status={videos[0].status} alt={videos[0].title} /></Link>
+            <div className="feature-copy"><div className="eyebrow">In the screenroom</div><h2>{videos[0].title}</h2><p>{videos[0].description || "A story shared with the community. Settle in and enjoy the watch."}</p><div className="feature-meta"><span>By {videos[0].username}</span><i className="dot"/><span>{formatDuration(videos[0].duration)}</span><i className="dot"/><span>{videos[0].likesCount} likes</span></div><Link className="btn btn-accent" to={`/watch/${videos[0].id}`}>Watch video <span aria-hidden="true">↗</span></Link></div>
+          </section>}
+          <div className="section-heading"><h2>{videos[0].status === "READY" ? "More to discover" : "Recently shared"}</h2></div>
+          <div className="video-grid">
           {videos.map((v) => {
             const isReady = v.status === "READY";
             const resText =
@@ -247,41 +250,11 @@ export function HomePage({ user, onLogout }: HomePageProps) {
             const likeLabel = v.likesCount === 1 ? "1 like" : `${v.likesCount} likes`;
 
             return (
-              <li key={v.id} className="video-row">
-                <div className="video-row-main">
-                  {isReady ? (
-                    <Link to={`/watch/${v.id}`} aria-label={`watch ${v.title}`}>
-                      <AuthThumb
-                        thumbnailUrl={v.thumbnailUrl}
-                        status={v.status}
-                        alt={v.title}
-                      />
-                    </Link>
-                  ) : (
-                    <AuthThumb
-                      thumbnailUrl={v.thumbnailUrl}
-                      status={v.status}
-                      alt={v.title}
-                    />
-                  )}
-
-                  <div className="video-row-info">
-                    {isReady ? (
-                      <Link to={`/watch/${v.id}`} className="video-title-link">
-                        {v.title}
-                      </Link>
-                    ) : (
-                      <span className="video-title-link muted">{v.title}</span>
-                    )}
-
-                    <div className="mono muted">
-                      id {v.id} · by {v.username.toLowerCase()} · {formatDuration(v.duration)} ·{" "}
-                      {resText} · {likeLabel}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="video-row-actions">
+              <article key={v.id} className="video-card">
+                {isReady ? <Link to={`/watch/${v.id}`} className="card-cover"><AuthThumb thumbnailUrl={v.thumbnailUrl} status={v.status} alt={v.title}/><span className="duration-badge">{formatDuration(v.duration)}</span></Link> : <div className="card-cover"><AuthThumb thumbnailUrl={v.thumbnailUrl} status={v.status} alt={v.title}/><span className="status-badge">{v.status === "PROCESSING" ? "Preparing video" : "Unavailable"}</span></div>}
+                {isReady ? <Link to={`/watch/${v.id}`} className="card-title">{v.title}</Link> : <span className="card-title muted">{v.title}</span>}
+                <div className="card-sub">Shared by {v.username} · {resText}</div>
+                <div className="card-actions">
                   {isReady && (
                     <>
                       <button
@@ -290,18 +263,20 @@ export function HomePage({ user, onLogout }: HomePageProps) {
                         disabled={likingId === v.id}
                         onClick={() => handleToggleLike(v)}
                       >
-                        {v.likedByMe ? "liked" : "like"}
+                        {v.likedByMe ? "♥ Liked" : "♡ Like"}
                       </button>
                       <Link to={`/watch/${v.id}`} className="btn">
-                        watch
+                        Watch
                       </Link>
                     </>
                   )}
+                  <span className="likes">{likeLabel}</span>
                 </div>
-              </li>
+              </article>
             );
           })}
-        </ul>
+          </div>
+        </>
       )}
     </main>
   );
